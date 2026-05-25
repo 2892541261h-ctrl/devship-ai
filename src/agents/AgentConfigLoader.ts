@@ -164,7 +164,9 @@ export function resolveAgentCommand(
   task: string,
   taskFile?: string
 ): string {
-  return resolveTemplate(agent.command, workspace, task, taskFile);
+  const raw = resolveTemplate(agent.command, workspace, task, taskFile);
+  // On Windows, resolve bare command names (like 'bun') to full paths
+  return resolveCommandToPath(raw) || raw;
 }
 
 function resolveTemplate(
@@ -197,14 +199,39 @@ function commandExists(command: string, workspace: string): boolean {
     return fs.existsSync(path.resolve(workspace, resolvedCommand));
   }
 
+  const resolved = resolveCommandToPath(resolvedCommand);
+  return resolved !== null;
+}
+
+/**
+ * 将裸命令名解析为完整路径（Windows 上 .cmd 解决）
+ */
+export function resolveCommandToPath(command: string): string | null {
+  if (looksLikePath(command)) {
+    return command;
+  }
+
   const lookupCommand = process.platform === 'win32' ? 'where.exe' : 'which';
-  const result = spawnSync(lookupCommand, [resolvedCommand], {
+  const result = spawnSync(lookupCommand, [command], {
     shell: false,
     timeout: 5000,
     windowsHide: true,
   });
 
-  return result.status === 0;
+  if (result.status === 0) {
+    const lines = result.stdout.toString().trim().split(/\r?\n/);
+    // Windows: prefer .cmd or .exe over bare wrappers
+    if (process.platform === 'win32') {
+      const cmd = lines.find((l) => l.trim().endsWith('.cmd'));
+      if (cmd) return cmd.trim();
+      const exe = lines.find((l) => l.trim().endsWith('.exe'));
+      if (exe) return exe.trim();
+    }
+    const first = lines[0]?.trim();
+    return first || null;
+  }
+
+  return null;
 }
 
 function findMissingArgPaths(args: string[], workspace: string): string[] {

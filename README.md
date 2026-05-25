@@ -52,6 +52,10 @@ git clone <repo> && cd devship-ai && npm install && npm run build
 | `devship compare --agents codex,cc-haha --task "..."` | 对比多个 Agent |
 | `devship review --reviewer <name> --run <id>` | Agent 结果审查 |
 | `devship serve` | 启动本地 Web 控制台 |
+| `devship cc-haha-env --path <path>` | 检查 cc-haha .env 状态 |
+| `devship agent-test --agent <name>` | Agent 最小只读连通性测试 |
+| `devship runs` | 列出运行记录历史 |
+| `devship show --run <id> --gpt` | 查看运行详情（可复制回 GPT） |
 
 ## 辅助命令（保留）
 
@@ -78,21 +82,42 @@ DevShip 不写死官方 `claude` 命令，也不假设存在 `claude -p`。网�
 # 1. 查看本地 Agent
 devship agents
 
-# 2. 编辑 .devship/agents.json 配置 cc-haha 路径
-# 3. 生成 GPT 提示词，粘贴到 ChatGPT
+# 2. 配置 cc-haha .env
+devship cc-haha-env --path "D:\AI\cc-haha" --init-template
+
+# 3. Agent 连通性测试
+devship agent-test --agent cc-haha --path .
+
+# 4. 生成 GPT 提示词，粘贴到 ChatGPT
 devship brain-template
 
-# 4. 生成示例命令包
-devship command-example
-
-# 5. 预览命令包
+# 5. ChatGPT 生成 JSON 命令包 → 预览
 devship ingest --file examples/commands/read-only-review.json --dry-run
 
 # 6. 确认执行
 devship ingest --file examples/commands/read-only-review.json --yes
 
-# 7. 启动 Web 控制台 (可选)
+# 7. 查看运行记录
+devship runs
+
+# 8. 复制回 ChatGPT
+devship show --run <runId> --gpt
+
+# 9. 启动 Web 控制台 (可选)
 devship serve
+```
+
+## GPT 反馈循环工作流
+
+```
+1. 网页端 ChatGPT 生成 JSON 命令包
+2. 用户复制到本地，保存为 .json 文件
+3. devship ingest --file command.json --dry-run  (预览)
+4. devship ingest --file command.json --yes       (执行)
+5. devship runs                                    (查看记录)
+6. devship show --run <runId> --gpt               (获取 GPT 格式结果)
+7. 复制 gpt-return.md 内容粘贴回网页端 ChatGPT
+8. ChatGPT 根据结果决定下一步 → 重复步骤 1
 ```
 
 ## 开发

@@ -2,11 +2,12 @@
 // DevShip AI - Agent Registry
 // ============================================================
 
-import { AgentConfig, AgentRunResult, DevShipCommandPackage } from '../types';
+import { AgentConfig, AgentRunResult, DevShipCommandPackage, RunIndexEntry, RunType } from '../types';
 import { loadAgentConfig, findAgent, resolveAgentArgs, resolveAgentCommand, checkAgentAvailability } from './AgentConfigLoader';
 import { CodexAgent } from './CodexAgent';
 import { CustomAgent } from './CustomAgent';
 import { redactSensitiveText } from '../runner/runCommand';
+import { appendRunsIndex, writeGptReturn } from '../runner/runsIndex';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -66,7 +67,9 @@ export class AgentRegistry {
     const agent = findAgent({ agents: this.configs }, agentName);
 
     if (!agent) {
-      return this.agentNotFoundResult(agentName, options.task);
+      const r = this.agentNotFoundResult(agentName, options.task);
+      this.recordRun(r, options.task, options.mode || 'read_only', 'run');
+      return r;
     }
 
     const ws = path.resolve(options.workspace || this.workspace);
@@ -74,7 +77,9 @@ export class AgentRegistry {
     const runsDir = path.join(this.workspace, 'runs', runId);
 
     if (options.dryRun) {
-      return this.dryRunResult(runId, agent, ws, options.task, runsDir);
+      const r = this.dryRunResult(runId, agent, ws, options.task, runsDir);
+      this.recordRun(r, options.task, options.mode || 'read_only', 'run');
+      return r;
     }
 
     // 创建 runs 目录
@@ -82,9 +87,9 @@ export class AgentRegistry {
 
     // 如果 agent 不支持非交互模式
     if (!agent.supportsNonInteractive) {
-      return this.manualRequiredResult(
-        runId, agent, ws, options.task, runsDir
-      );
+      const r = this.manualRequiredResult(runId, agent, ws, options.task, runsDir);
+      this.recordRun(r, options.task, options.mode || 'read_only', 'run');
+      return r;
     }
 
     const taskFilePath = path.join(runsDir, 'task.md');
@@ -93,9 +98,11 @@ export class AgentRegistry {
 
     const availability = checkAgentAvailability(agent, ws);
     if (!availability.available) {
-      return this.agentUnavailableResult(
+      const r = this.agentUnavailableResult(
         runId, agent, resolvedCommand, resolvedArgs, ws, options.task, runsDir, availability
       );
+      this.recordRun(r, options.task, options.mode || 'read_only', 'run');
+      return r;
     }
 
     // 保存命令信息
@@ -114,11 +121,45 @@ export class AgentRegistry {
     fs.writeFileSync(taskFilePath, options.task, 'utf-8');
 
     // 根据类型执行
-    if (agent.type === 'codex') {
-      return CodexAgent.execute(agent, resolvedCommand, resolvedArgs, ws, options.timeoutSeconds || 300, runsDir, runId);
-    } else {
-      return CustomAgent.execute(agent, resolvedCommand, resolvedArgs, ws, options.timeoutSeconds || 300, runsDir, runId);
-    }
+    const result = agent.type === 'codex'
+      ? await CodexAgent.execute(agent, resolvedCommand, resolvedArgs, ws, options.timeoutSeconds || 300, runsDir, runId)
+      : await CustomAgent.execute(agent, resolvedCommand, resolvedArgs, ws, options.timeoutSeconds || 300, runsDir, runId);
+
+    this.recordRun(result, options.task, options.mode || 'read_only', options.dryRun ? 'run' : 'run');
+
+    return result;
+  }
+
+  /**
+   * 记录运行到索引并生成 gpt-return
+   */
+  private recordRun(
+    result: AgentRunResult,
+    task: string,
+    mode: string,
+    type: RunType
+  ): void {
+    // 生成 gpt-return.md
+    const gptReturnPath = writeGptReturn(this.workspace, result.runId, result, task, type);
+
+    // 追加 runs index
+    const reportPath = `runs/${result.runId}/report.md`;
+    const now = new Date().toISOString();
+    const entry: RunIndexEntry = {
+      runId: result.runId,
+      type,
+      agent: result.agent,
+      workspace: this.workspace,
+      mode,
+      taskSummary: task.slice(0, 100),
+      startedAt: now,
+      endedAt: now,
+      success: result.status === 'success',
+      status: result.status,
+      reportPath,
+      gptReturnPath,
+    };
+    appendRunsIndex(this.workspace, entry);
   }
 
   /**

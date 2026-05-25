@@ -25,9 +25,19 @@ export function runCommand(
     let stderr = '';
     let timedOut = false;
 
-    const child = spawn(command, args, {
+    // Windows: .cmd/.bat files need cmd.exe wrapper
+    let spawnCommand = command;
+    let spawnArgs = args;
+    let useShell = false;
+    if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(command)) {
+      spawnCommand = 'cmd.exe';
+      spawnArgs = ['/c', command, ...args];
+      useShell = false;
+    }
+
+    const child = spawn(spawnCommand, spawnArgs, {
       cwd: options.cwd,
-      shell: false,
+      shell: useShell,
       env: { ...process.env },
       windowsHide: true,
     });

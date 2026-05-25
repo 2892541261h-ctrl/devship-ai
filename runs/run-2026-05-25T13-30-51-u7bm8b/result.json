@@ -1,0 +1,17 @@
+{
+  "runId": "run-2026-05-25T13-30-51-u7bm8b",
+  "agent": "cc-haha",
+  "command": "C:\\Users\\28925\\AppData\\Roaming\\npm\\bun.cmd",
+  "args": [
+    "--env-file=D:\\AI\\cc-haha\\.env",
+    "D:\\AI\\cc-haha\\src\\entrypoints\\cli.tsx",
+    "-p",
+    "只读取当前项目根目录文件列表，并用一句话总结项目用途。不要修改任何文件。"
+  ],
+  "exitCode": 1,
+  "stdout": "",
+  "stderr": "3861 |         ...sessionConfig,\n3862 |         initialMessages,\n3863 |         pendingHookMessages\n3864 |       }, renderAndRun);\n3865 |     }\n3866 |   }).version(`${MACRO.VERSION} (Claude Code)`, '-v, --version', 'Output the version number');\n                       ^\nReferenceError: MACRO is not defined\n      at run (D:\\AI\\cc-haha\\src\\main.tsx:3866:17)\n      at main (D:\\AI\\cc-haha\\src\\main.tsx:855:9)\n      at main (D:\\AI\\cc-haha\\src\\entrypoints\\cli.tsx:297:9)\n\nBun v1.3.14 (Windows x64)\n",
+  "duration": 8393,
+  "timedOut": false,
+  "status": "failed"
+}

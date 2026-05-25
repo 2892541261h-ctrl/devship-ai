@@ -18,13 +18,17 @@ import { runAgentCommand } from './commands/run';
 import { compareCommand } from './commands/compare';
 import { reviewCommand } from './commands/review';
 import { serveCommand } from './commands/serve';
+import { ccHahaEnvCommand } from './commands/ccHahaEnv';
+import { agentTestCommand } from './commands/agentTest';
+import { runsCommand } from './commands/runs';
+import { showCommand } from './commands/show';
 
 const program = new Command();
 
 program
   .name('devship')
   .description('DevShip AI - 网页端 GPT 大脑 + 本地 Agent 桥接器')
-  .version('0.2.0');
+  .version('0.3.0');
 
 // ============================================================
 // 原有辅助功能（保留）
@@ -159,6 +163,50 @@ program
   .option('--port <port>', '端口号', '17361')
   .action(async (options) => {
     await serveCommand(options);
+  });
+
+// ============================================================
+// v0.3 新增：诊断与运行记录
+// ============================================================
+
+program
+  .command('cc-haha-env')
+  .description('检查 cc-haha .env 配置状态')
+  .requiredOption('--path <path>', 'cc-haha 项目路径')
+  .option('--init-template', '初始化 .env 模板（仅占位值）', false)
+  .action(async (options) => {
+    await ccHahaEnvCommand(options);
+  });
+
+program
+  .command('agent-test')
+  .description('对 Agent 做最小只读连通性测试')
+  .requiredOption('-a, --agent <agent>', 'Agent 名称')
+  .option('-p, --path <path>', '项目路径', process.cwd())
+  .option('--timeout <seconds>', '超时时间(秒)', '120')
+  .action(async (options) => {
+    await agentTestCommand(options);
+  });
+
+program
+  .command('runs')
+  .description('列出最近运行记录')
+  .option('-p, --path <path>', '项目路径', process.cwd())
+  .option('--limit <n>', '显示数量', '20')
+  .option('--json', 'JSON 格式输出')
+  .action(async (options) => {
+    await runsCommand(options);
+  });
+
+program
+  .command('show')
+  .description('查看单次运行详情')
+  .requiredOption('--run <runId>', 'Run ID')
+  .option('-p, --path <path>', '项目路径', process.cwd())
+  .option('--json', '输出 result.json')
+  .option('--gpt', '输出 gpt-return.md (可复制回 ChatGPT)')
+  .action(async (options) => {
+    await showCommand(options);
   });
 
 export { program };

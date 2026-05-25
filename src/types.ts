@@ -160,3 +160,21 @@ export interface ReviewResult {
   result: AgentRunResult;
   reportPath: string;
 }
+
+// --- Runs Index Entry ---
+export type RunType = 'run' | 'ingest' | 'compare' | 'review' | 'agent-test';
+
+export interface RunIndexEntry {
+  runId: string;
+  type: RunType;
+  agent: string;
+  workspace: string;
+  mode: string;
+  taskSummary: string;
+  startedAt: string;
+  endedAt: string;
+  success: boolean;
+  status: string;
+  reportPath: string;
+  gptReturnPath: string;
+}
