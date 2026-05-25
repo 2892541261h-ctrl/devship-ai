@@ -17,6 +17,10 @@ interface KitDetectResult {
   packageJsonBin: string[];
   readmeCommands: string[];
   detectedEntries: string[];
+  kitVerificationScripts: string[];
+  launcherSource: string;
+  launcherPath: string;
+  ccHahaPath: string;
   recommendedCommand: string;
   recommendedArgs: string[];
   recommendedCwdMode: string;
@@ -47,6 +51,10 @@ export function analyzeKit(kitPath: string): KitDetectResult {
       packageJsonBin: [],
       readmeCommands: [],
       detectedEntries: [],
+      kitVerificationScripts: [],
+      launcherSource: '',
+      launcherPath: '',
+      ccHahaPath: '',
       recommendedCommand: '',
       recommendedArgs: [],
       recommendedCwdMode: 'workspace',
@@ -92,13 +100,14 @@ export function analyzeKit(kitPath: string): KitDetectResult {
 
   // 3. 扫描入口文件
   const detectedEntries = findEntries(kitPath);
+  const kitVerificationScripts = detectedEntries.filter(isVerificationScript);
 
   // 4. 推荐配置
-  const ccHahaPath = detectCcHahaPath(kitPath);
+  const ccHaha = detectCcHahaPath(kitPath);
   const recommended = buildRecommendedConfig(
     detectedEntries,
     kitPath,
-    ccHahaPath
+    ccHaha
   );
 
   return {
@@ -109,6 +118,7 @@ export function analyzeKit(kitPath: string): KitDetectResult {
     packageJsonBin,
     readmeCommands,
     detectedEntries,
+    kitVerificationScripts,
     ...recommended,
   };
 }
@@ -140,25 +150,35 @@ function findEntries(dir: string): string[] {
   return entries;
 }
 
-function detectCcHahaPath(kitPath: string): string | null {
+function detectCcHahaPath(kitPath: string): { root: string | null; launcher: string | null; reason: string } {
   // 常见位置
   const candidates = [
     path.join(path.dirname(kitPath), 'cc-haha'),
     'D:\\AI\\cc-haha',
   ];
   for (const c of candidates) {
-    if (fs.existsSync(path.join(c, 'bin', 'claude-haha'))) {
-      return c;
+    if (fs.existsSync(c)) {
+      const launcher = path.join(c, 'bin', 'claude-haha');
+      return {
+        root: c,
+        launcher: fs.existsSync(launcher) ? launcher : null,
+        reason: fs.existsSync(launcher)
+          ? 'found cc-haha launcher'
+          : 'cc-haha root exists but bin/claude-haha is missing',
+      };
     }
   }
-  return null;
+  return { root: null, launcher: null, reason: 'cc-haha root not found near kit or D:\\AI\\cc-haha' };
 }
 
 function buildRecommendedConfig(
   entries: string[],
   kitPath: string,
-  ccHahaPath: string | null
+  ccHaha: { root: string | null; launcher: string | null; reason: string }
 ): {
+  launcherSource: string;
+  launcherPath: string;
+  ccHahaPath: string;
   recommendedCommand: string;
   recommendedArgs: string[];
   recommendedCwdMode: string;
@@ -168,29 +188,38 @@ function buildRecommendedConfig(
 } {
   const risks: string[] = [];
 
-  // 检查 cc-haha 的 bin/claude-haha
-  if (ccHahaPath) {
-    const bashScript = path.join(ccHahaPath, 'bin', 'claude-haha');
-    if (fs.existsSync(bashScript)) {
-      return {
-        recommendedCommand: 'bash',
-        recommendedArgs: [bashScript, '-p', '{{task}}'],
-        recommendedCwdMode: 'workspace',
-        recommendedAgentRoot: ccHahaPath,
-        recommendedWorkspaceEnvVar: 'CALLER_DIR',
-        risks: [
-          '需要 bash (Git Bash) 在 PATH 中',
-          'bin/claude-haha 内部会 cd 到 cc-haha 根目录并加载 .env',
-          '任务文本会被当作主 prompt 发送给模型',
-        ],
-      };
-    }
+  // 优先使用真正运行 cc-haha 的 launcher，而不是 kit 验证脚本。
+  if (ccHaha.launcher && ccHaha.root) {
+    return {
+      launcherSource: 'cc-haha bin/claude-haha fallback',
+      launcherPath: ccHaha.launcher,
+      ccHahaPath: ccHaha.root,
+      recommendedCommand: 'bash',
+      recommendedArgs: [ccHaha.launcher, '-p', '{{task}}'],
+      recommendedCwdMode: 'workspace',
+      recommendedAgentRoot: ccHaha.root,
+      recommendedWorkspaceEnvVar: 'CALLER_DIR',
+      risks: [
+        '需要 bash (Git Bash) 在 PATH 中',
+        'bin/claude-haha 内部会 cd 到 cc-haha 根目录并加载 .env',
+        '任务文本会被当作主 prompt 作为独立参数传入',
+      ],
+    };
+  }
+
+  if (ccHaha.root && !ccHaha.launcher) {
+    risks.push(`cc-haha 路径存在，但缺少真正 launcher: ${path.join(ccHaha.root, 'bin', 'claude-haha')}`);
+  } else {
+    risks.push(ccHaha.reason);
   }
 
   // 回退：检查 cmd/bat 入口
-  const cmdEntry = entries.find((e) => /\.cmd$/i.test(e));
+  const cmdEntry = entries.find((e) => /\.cmd$/i.test(e) && !isVerificationScript(e));
   if (cmdEntry) {
     return {
+      launcherSource: 'kit cmd wrapper',
+      launcherPath: cmdEntry,
+      ccHahaPath: ccHaha.root || '',
       recommendedCommand: 'cmd.exe',
       recommendedArgs: ['/c', cmdEntry, '{{task}}'],
       recommendedCwdMode: 'workspace',
@@ -201,9 +230,12 @@ function buildRecommendedConfig(
   }
 
   // 回退：检查 ps1 入口
-  const ps1Entry = entries.find((e) => /\.ps1$/i.test(e));
+  const ps1Entry = entries.find((e) => /\.ps1$/i.test(e) && !isVerificationScript(e));
   if (ps1Entry) {
     return {
+      launcherSource: 'kit powershell wrapper',
+      launcherPath: ps1Entry,
+      ccHahaPath: ccHaha.root || '',
       recommendedCommand: 'powershell.exe',
       recommendedArgs: ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ps1Entry, '{{task}}'],
       recommendedCwdMode: 'workspace',
@@ -215,11 +247,14 @@ function buildRecommendedConfig(
 
   // 回退：检查 js/ts
   const jsEntry = entries.find(
-    (e) => /\.(js|ts)$/i.test(e) && !e.includes('test')
+    (e) => /\.(js|ts)$/i.test(e) && !isVerificationScript(e) && !e.includes('test')
   );
   if (jsEntry) {
     const isTypeScript = jsEntry.endsWith('.ts');
     return {
+      launcherSource: isTypeScript ? 'kit TypeScript entry' : 'kit Node.js entry',
+      launcherPath: jsEntry,
+      ccHahaPath: ccHaha.root || '',
       recommendedCommand: isTypeScript ? 'bun' : 'node',
       recommendedArgs: [jsEntry, '{{task}}'],
       recommendedCwdMode: 'workspace',
@@ -233,8 +268,11 @@ function buildRecommendedConfig(
   }
 
   // 完全回退
-  risks.push('未找到可用入口脚本');
+  risks.push('未找到可用于执行开发任务的 launcher；kit 验证脚本不会被推荐为任务 launcher');
   return {
+    launcherSource: '',
+    launcherPath: '',
+    ccHahaPath: ccHaha.root || '',
     recommendedCommand: '',
     recommendedArgs: [],
     recommendedCwdMode: 'workspace',
@@ -242,6 +280,11 @@ function buildRecommendedConfig(
     recommendedWorkspaceEnvVar: 'CALLER_DIR',
     risks,
   };
+}
+
+function isVerificationScript(filePath: string): boolean {
+  const name = path.basename(filePath).toLowerCase();
+  return name.includes('verify') || name.includes('verification') || name.includes('test');
 }
 
 function extractCommands(content: string): string[] {
@@ -280,6 +323,14 @@ function printKitResult(r: KitDetectResult): void {
     console.log('');
   }
 
+  if (r.kitVerificationScripts.length > 0) {
+    console.log('🧪 Kit 验证脚本（仅用于验证身份配置，不作为开发任务 launcher）:');
+    for (const e of r.kitVerificationScripts.slice(0, 10)) {
+      console.log(`   ${e}`);
+    }
+    console.log('');
+  }
+
   if (r.readmeCommands.length > 0) {
     console.log('📋 README 中的推荐命令:');
     for (const c of r.readmeCommands.slice(0, 3)) {
@@ -289,6 +340,9 @@ function printKitResult(r: KitDetectResult): void {
   }
 
   console.log('🎯 推荐 Agent 配置:');
+  console.log(`   launcher: ${r.launcherPath || '(none)'}`);
+  console.log(`   source:   ${r.launcherSource || '(none)'}`);
+  console.log(`   cc-haha:  ${r.ccHahaPath || '(not found)'}`);
   console.log(`   command:  ${r.recommendedCommand}`);
   console.log(`   args:     ${JSON.stringify(r.recommendedArgs)}`);
   console.log(`   cwdMode:  ${r.recommendedCwdMode}`);

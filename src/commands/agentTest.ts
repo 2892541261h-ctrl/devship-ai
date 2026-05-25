@@ -85,7 +85,10 @@ export async function agentTestCommand(options: AgentTestOptions): Promise<void>
     console.log('');
     console.log('💡 修复建议:');
     console.log('   1. 运行 devship agents 查看详细状态');
-    if (agentName === 'cc-haha') {
+    if (agentName === 'cc-haha-kit') {
+      console.log('   2. 运行 devship kit-detect --path <kit路径> 查看推荐配置');
+      console.log('   3. 运行 devship kit-init --path <kit路径> --agent-name cc-haha-kit');
+    } else if (agentName === 'cc-haha' || agentName === 'cc-haha-direct') {
       console.log('   2. 运行 devship cc-haha-env --init-template 初始化 .env');
       console.log('   3. 编辑 .env 填入真实 API key');
     }

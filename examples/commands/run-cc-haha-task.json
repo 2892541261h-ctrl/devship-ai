@@ -2,7 +2,7 @@
   "schemaVersion": "devship.command.v1",
   "commandId": "cmd_example_cchaha",
   "intent": "run_agent",
-  "agent": "cc-haha",
+  "agent": "cc-haha-kit",
   "workspace": ".",
   "task": "分析 src/cli.ts 的代码质量，给出改进建议。这是只读审查任务，不要修改任何代码。",
   "mode": "review",

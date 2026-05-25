@@ -103,8 +103,13 @@ export function runCommand(
 
 export function redactSensitiveText(input: string): string {
   return input
-    .replace(/\b([A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|AUTH)[A-Z0-9_]*\s*=\s*)([^\s]+)/gi, '$1[REDACTED]')
-    .replace(/\b(sk-[A-Za-z0-9_-]{10,})\b/g, '[REDACTED_API_KEY]');
+    .replace(/\b(Bearer\s+)[A-Za-z0-9._~+/=-]{12,}/gi, '$1[REDACTED_TOKEN]')
+    .replace(/\b(sk-(?:ant-|or-v1-)?[A-Za-z0-9_-]{10,})\b/g, '[REDACTED_API_KEY]')
+    .replace(/\b([A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,})\b/g, '[REDACTED_JWT]')
+    .replace(
+      /(["']?(?:api[_-]?key|apikey|token|secret|password|authorization|auth|openai[_-]?api[_-]?key|anthropic[_-]?api[_-]?key|deepseek[_-]?api[_-]?key|openrouter[_-]?api[_-]?key|minimax[_-]?api[_-]?key)["']?\s*[:=]\s*["']?)([^"',\s\r\n]+)/gi,
+      '$1[REDACTED]'
+    );
 }
 
 /**

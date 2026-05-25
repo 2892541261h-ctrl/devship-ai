@@ -165,7 +165,7 @@ function validateServePackage(
   }
 
   if (pkg.intent === 'compare_agents') {
-    for (const name of pkg.compareAgents || ['codex', 'cc-haha']) {
+    for (const name of pkg.compareAgents || ['codex', 'cc-haha-kit']) {
       const agent = registry.getAgent(name);
       if (!agent || !agent.enabled) {
         return { error: `Agent '${name}' 未在 .devship/agents.json 中找到或未启用` };

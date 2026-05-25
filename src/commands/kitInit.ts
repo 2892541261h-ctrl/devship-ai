@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { analyzeKit } from './kitDetect';
 import { AgentConfig, AgentsConfig } from '../types';
+import { generateDefaultConfig } from '../agents/AgentConfigLoader';
 
 interface KitInitOptions {
   path: string;
@@ -61,19 +62,18 @@ export async function kitInitCommand(options: KitInitOptions): Promise<void> {
   if (fs.existsSync(agentsPath)) {
     const raw = fs.readFileSync(agentsPath, 'utf-8');
     config = JSON.parse(raw) as AgentsConfig;
+
+    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+    const backupPath = path.join(devshipDir, `agents.backup.${ts}.json`);
+    fs.writeFileSync(backupPath, JSON.stringify(config, null, 2), 'utf-8');
+    console.log(`   📦 已备份: ${backupPath}`);
   } else {
-    config = { agents: [] };
+    config = generateDefaultConfig();
   }
 
   // 检查是否已有同名 agent
   const existingIdx = config.agents.findIndex((a) => a.name === agentName);
   if (existingIdx >= 0) {
-    // 备份
-    const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    const backupPath = path.join(devshipDir, `agents.backup.${ts}.json`);
-    fs.writeFileSync(backupPath, JSON.stringify(config, null, 2), 'utf-8');
-    console.log(`   📦 已备份: ${backupPath}`);
-
     // 替换
     config.agents[existingIdx] = newAgent;
     console.log(`   🔄 已更新: ${agentName}`);

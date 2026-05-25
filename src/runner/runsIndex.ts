@@ -5,6 +5,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { RunIndexEntry, RunType, AgentRunResult } from '../types';
+import { redactSensitiveText } from './runCommand';
 
 function getIndexPath(workspace: string): string {
   return path.join(workspace, 'runs', 'index.json');
@@ -34,7 +35,7 @@ export function appendRunsIndex(
   try {
     const entries = loadRunsIndex(workspace);
     entries.push(entry);
-    fs.writeFileSync(indexPath, JSON.stringify(entries, null, 2), 'utf-8');
+    writeJsonAtomic(indexPath, entries);
   } catch (err) {
     console.warn(`   ⚠️ 无法写入 runs/index.json: ${err}`);
   }
@@ -47,11 +48,12 @@ export function buildGptReturnMarkdown(
   workspace: string
 ): string {
   const stderrSummary = result.stderr
-    ? result.stderr.slice(0, 500).replace(/sk-[a-zA-Z0-9_-]{20,}/g, 'sk-***REDACTED***')
+    ? redactSensitiveText(result.stderr).slice(0, 500)
     : '(empty)';
   const stdoutSummary = result.stdout
-    ? result.stdout.slice(0, 800).replace(/sk-[a-zA-Z0-9_-]{20,}/g, 'sk-***REDACTED***')
+    ? redactSensitiveText(result.stdout).slice(0, 800)
     : '(empty)';
+  const taskSummary = redactSensitiveText(task).slice(0, 500);
 
   const lines = [
     `# DevShip AI Run Result`,
@@ -61,14 +63,14 @@ export function buildGptReturnMarkdown(
     `| runId | ${result.runId} |`,
     `| Agent | ${result.agent} |`,
     `| Type | ${type} |`,
-    `| Workspace | ${workspace} |`,
+    `| Workspace | (local workspace redacted) |`,
     `| Status | ${result.status} |`,
     `| Exit Code | ${result.exitCode} |`,
     `| Duration | ${result.duration}ms |`,
     `| Timed Out | ${result.timedOut ? 'yes' : 'no'} |`,
     '',
     `## Task`,
-    task.slice(0, 500),
+    taskSummary,
     '',
     `## STDOUT Summary`,
     '```',
@@ -112,4 +114,10 @@ export function writeGptReturn(
   }
 
   return filePath;
+}
+
+function writeJsonAtomic(filePath: string, value: unknown): void {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  fs.writeFileSync(tmpPath, JSON.stringify(value, null, 2), 'utf-8');
+  fs.renameSync(tmpPath, filePath);
 }

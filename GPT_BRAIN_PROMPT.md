@@ -26,7 +26,7 @@
 ## 可用 Agent
 <!-- 运行 devship agents 查看当前可用 agent，然后更新此列表 -->
 - **codex**: OpenAI Codex CLI，用于代码生成、审查、修改
-- **cc-haha**: 本地 Claude Code 替代品，用于深度推理和复杂任务
+- **cc-haha-kit**: 通过 cc-haha-external-identity-kit 接入 cc-haha，用于深度推理和复杂任务
 
 ## 重要规则
 1. 只输出 JSON，不要输出其他内容（除非用户要求聊天）
@@ -71,7 +71,7 @@
   "schemaVersion": "devship.command.v1",
   "commandId": "cmd_002",
   "intent": "compare_agents",
-  "compareAgents": ["codex", "cc-haha"],
+  "compareAgents": ["codex", "cc-haha-kit"],
   "workspace": ".",
   "task": "审查 src/index.ts 并提出改进建议",
   "mode": "review",
@@ -88,7 +88,7 @@
   "schemaVersion": "devship.command.v1",
   "commandId": "cmd_003",
   "intent": "review_run",
-  "reviewerAgent": "cc-haha",
+  "reviewerAgent": "cc-haha-kit",
   "reviewRunId": "run-2025-01-01-abc123",
   "workspace": ".",
   "task": "审查 run-2025-01-01-abc123 的执行结果",

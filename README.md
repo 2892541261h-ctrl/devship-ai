@@ -2,13 +2,13 @@
 
 > 🧠 网页端 GPT 大脑 + 🔗 本地 Agent 桥接器
 
-ChatGPT 网页端作为"大脑"（规划、拆任务、决定调用哪个 Agent），DevShip AI 作为本地桥接器接收 GPT 生成的 JSON 命令包，然后调用本地安装的 Codex CLI 或 cc-haha 执行任务。
+ChatGPT 网页端作为"大脑"（规划、拆任务、决定调用哪个 Agent），DevShip AI 作为本地桥接器接收 GPT 生成的 JSON 命令包，然后调用本地安装的 Codex CLI 或 cc-haha-kit 执行任务。
 
 ## DevShip AI 是什么
 
 DevShip AI 是：
 - ✅ 网页端 GPT 大脑 + 本地 Agent 桥接器
-- ✅ Codex CLI 和 cc-haha 的本地调度器
+- ✅ Codex CLI 和 cc-haha-kit 的本地调度器
 - ✅ JSON 命令包解析与安全校验器
 - ✅ 本地项目健康检查工具
 
@@ -25,7 +25,7 @@ ChatGPT 网页端生成 JSON 命令包
   → 用户复制到 DevShip
   → DevShip 本地解析校验
   → 用户确认
-  → DevShip 调用 Codex / cc-haha
+  → DevShip 调用 Codex / cc-haha-kit
   → 保存日志和报告
   → 用户把报告贴回 ChatGPT
   → ChatGPT 决定下一步
@@ -97,8 +97,8 @@ DevShip 不写死官方 `claude` 命令，也不假设存在 `claude -p`。网�
 devship agents
 
 # 2. 配置 cc-haha 通过 kit 接入
-devship kit-detect --path "D:\AI\cc-haha-external-identity-kit"
-devship kit-init --path "D:\AI\cc-haha-external-identity-kit" --agent-name cc-haha-kit
+devship kit-detect --path "<path-to-cc-haha-external-identity-kit>"
+devship kit-init --path "<path-to-cc-haha-external-identity-kit>" --agent-name cc-haha-kit
 
 # 3. Agent 连通性测试
 devship agent-test --agent cc-haha-kit --path .

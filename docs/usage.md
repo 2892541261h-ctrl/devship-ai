@@ -15,7 +15,7 @@
    ┌──────────────────────────────────────────────┐
    │            DevShip AI (本地桥接器)             │
    │  解析 → 校验 → 预览 → 用户确认 → 执行         │
-   │  调用: Codex CLI / cc-haha / 自定义 Agent     │
+   │  调用: Codex CLI / cc-haha-kit / 自定义 Agent │
    └──────────────┬───────────────────────────────┘
                   │ gpt-return.md
                   ▼
@@ -96,24 +96,25 @@ ChatGPT 分析结果 → 生成新的命令包 → DevShip 执行 → 返回结�
 # 查看 Agent 状态
 devship agents
 
-# cc-haha .env 配置
-devship cc-haha-env --path "D:\AI\cc-haha" --init-template
+# cc-haha-kit 配置
+devship kit-detect --path "<path-to-cc-haha-external-identity-kit>"
+devship kit-init --path "<path-to-cc-haha-external-identity-kit>" --agent-name cc-haha-kit
 
 # Agent 连通性测试
-devship agent-test --agent cc-haha --path . --timeout 120
+devship agent-test --agent cc-haha-kit --path . --timeout 120
 ```
 
 ### 直接调用 Agent
 
 ```bash
 # 运行一个任务
-devship run --agent cc-haha --task "审查 src/index.ts" --path .
+devship run --agent cc-haha-kit --task "审查 src/index.ts" --path .
 
 # 对比两个 Agent
-devship compare --agents codex,cc-haha --task "审查 README.md"
+devship compare --agents codex,cc-haha-kit --task "审查 README.md"
 
 # Agent 审查 Agent
-devship review --reviewer cc-haha --run <runId>
+devship review --reviewer cc-haha-kit --run <runId>
 ```
 
 ### Web 控制台

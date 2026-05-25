@@ -47,5 +47,18 @@ export async function agentsCommand(options: AgentsOptions): Promise<void> {
 
   console.log('└──────────────────────────────────────────────────────────┘');
   console.log('');
+
+  const agentsWithDetails = agents.filter((a) => a.details.length > 0 && a.config.enabled);
+  if (agentsWithDetails.length > 0) {
+    console.log('🔎 详细检测:');
+    for (const { config, details } of agentsWithDetails) {
+      console.log(`   ${config.name}:`);
+      for (const detail of details) {
+        console.log(`     - ${detail}`);
+      }
+    }
+    console.log('');
+  }
+
   console.log('💡 提示: 编辑 .devship/agents.json 可以启用/禁用 Agent 或修改配置');
 }

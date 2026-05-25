@@ -5,7 +5,7 @@
 | 项目 | 详情 |
 |------|------|
 | 项目路径 | `D:\github项目\devship-ai\examples\broken-node-project` |
-| 检测时间 | 2026-05-24 18:56:11 |
+| 检测时间 | 2026-05-25 14:00:36 |
 | 项目类型 | nodejs |
 | 包管理器 | npm |
 | 健康评分 | **5/100** |
@@ -23,10 +23,10 @@
 | LICENSE | ⚠️ 警告 | 缺少 LICENSE 文件 | 添加 LICENSE 文件（如 MIT） |
 | .env.example | ⚠️ 警告 | 缺少 .env.example 文件 | 创建 .env.example 说明需要的环境变量 |
 | Scripts | ✅ 通过 | 发现 3 个 scripts | - |
-| npm install | ❌ 失败 | ❌ 失败 \| 耗时 3ms | - |
-| npm run build | ❌ 失败 | ❌ 失败 \| 耗时 1ms | - |
-| npm test | ❌ 失败 | ❌ 失败 \| 耗时 1ms | - |
-| npm run dev | ⚠️ 警告 | Dev script 在 1ms 内完成，退出码: -1 | Dev server 可能启动失败，检查脚本配置 |
+| npm install | ❌ 失败 | ❌ 失败 \| 耗时 6ms | - |
+| npm run build | ❌ 失败 | ❌ 失败 \| 耗时 2ms | - |
+| npm test | ❌ 失败 | ❌ 失败 \| 耗时 2ms | - |
+| npm run dev | ⚠️ 警告 | Dev script 在 3ms 内完成，退出码: -1 | Dev server 可能启动失败，检查脚本配置 |
 
 ## 命令执行详情
 
@@ -34,7 +34,7 @@
 
 - **命令**: `npm install`
 - **退出码**: -1
-- **耗时**: 3ms
+- **耗时**: 6ms
 - **stderr**:
 ```
 
@@ -45,7 +45,7 @@ spawn npm ENOENT
 
 - **命令**: `npm run build`
 - **退出码**: -1
-- **耗时**: 1ms
+- **耗时**: 2ms
 - **stderr**:
 ```
 
@@ -56,7 +56,7 @@ spawn npm ENOENT
 
 - **命令**: `npm test`
 - **退出码**: -1
-- **耗时**: 1ms
+- **耗时**: 2ms
 - **stderr**:
 ```
 
@@ -67,7 +67,7 @@ spawn npm ENOENT
 
 - **命令**: `npm run dev`
 - **退出码**: -1
-- **耗时**: 1ms
+- **耗时**: 3ms
 - **stderr**:
 ```
 
@@ -92,22 +92,22 @@ spawn npm ENOENT
 
 ### npm install
 
-**问题**: ❌ 失败 \| 耗时 3ms
+**问题**: ❌ 失败 \| 耗时 6ms
 
 ### npm run build
 
-**问题**: ❌ 失败 \| 耗时 1ms
+**问题**: ❌ 失败 \| 耗时 2ms
 
 ### npm test
 
-**问题**: ❌ 失败 \| 耗时 1ms
+**问题**: ❌ 失败 \| 耗时 2ms
 
 ## 原始日志摘要
 
-[-1] npm install (3ms)
-[-1] npm run build (1ms)
-[-1] npm test (1ms)
-[-1] npm run dev (1ms)
+[-1] npm install (6ms)
+[-1] npm run build (2ms)
+[-1] npm test (2ms)
+[-1] npm run dev (3ms)
 
 ---
-*报告由 DevShip AI 生成 - 2026-05-24 18:56:11*
+*报告由 DevShip AI 生成 - 2026-05-25 14:00:36*

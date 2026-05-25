@@ -5,10 +5,7 @@
       "type": "codex",
       "enabled": true,
       "command": "codex",
-      "args": [
-        "exec",
-        "{{task}}"
-      ],
+      "args": ["exec", "{{task}}"],
       "supportsNonInteractive": true,
       "fallbackMode": "none",
       "cwdMode": "workspace",
@@ -20,26 +17,15 @@
       "enabled": false,
       "command": "bun",
       "args": [
-        "--env-file=D:\\AI\\cc-haha\\.env",
-        "D:\\AI\\cc-haha\\src\\entrypoints\\cli.tsx",
+        "--env-file={{ccHahaEnvPath}}",
+        "{{ccHahaCliPath}}",
         "-p",
         "{{task}}"
       ],
       "supportsNonInteractive": true,
       "fallbackMode": "task_file",
       "cwdMode": "workspace",
-      "description": "cc-haha (Claude Code alternative) via CLI"
-    },
-    {
-      "name": "cc-haha-desktop",
-      "type": "custom",
-      "enabled": true,
-      "command": "cc-haha.exe",
-      "args": [],
-      "supportsNonInteractive": false,
-      "fallbackMode": "task_file",
-      "cwdMode": "workspace",
-      "description": "cc-haha desktop app (interactive only)"
+      "description": "Legacy direct cc-haha entry; disabled by default"
     },
     {
       "name": "cc-haha-kit",
@@ -47,14 +33,14 @@
       "enabled": true,
       "command": "bash",
       "args": [
-        "D:\\AI\\cc-haha\\bin\\claude-haha",
+        "{{ccHahaLauncherPath}}",
         "-p",
         "{{task}}"
       ],
       "supportsNonInteractive": true,
       "fallbackMode": "task_file",
       "cwdMode": "workspace",
-      "description": "cc-haha via cc-haha-external-identity-kit (auto-detected)"
+      "description": "cc-haha via cc-haha-external-identity-kit launcher"
     }
   ]
 }

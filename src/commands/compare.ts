@@ -147,6 +147,9 @@ function buildCompareReport(
     lines.push(`| Status | ${r.status} |`);
     lines.push(`| Exit Code | ${r.exitCode} |`);
     lines.push(`| Duration | ${r.duration}ms |`);
+    if (r.errorMessage) {
+      lines.push(`| Error | ${r.errorMessage} |`);
+    }
     lines.push('');
 
     if (r.stdout) {

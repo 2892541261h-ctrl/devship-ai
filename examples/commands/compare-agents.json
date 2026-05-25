@@ -4,7 +4,7 @@
   "intent": "compare_agents",
   "compareAgents": [
     "codex",
-    "cc-haha"
+    "cc-haha-kit"
   ],
   "workspace": ".",
   "task": "审查 README.md 并提出改进建议，确保文档准确描述项目功能。",

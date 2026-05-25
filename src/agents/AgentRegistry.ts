@@ -140,7 +140,7 @@ export class AgentRegistry {
     type: RunType
   ): void {
     // 生成 gpt-return.md
-    const gptReturnPath = writeGptReturn(this.workspace, result.runId, result, task, type);
+    writeGptReturn(this.workspace, result.runId, result, task, type);
 
     // 追加 runs index
     const reportPath = `runs/${result.runId}/report.md`;
@@ -149,15 +149,15 @@ export class AgentRegistry {
       runId: result.runId,
       type,
       agent: result.agent,
-      workspace: this.workspace,
+      workspace: '(local workspace redacted)',
       mode,
-      taskSummary: task.slice(0, 100),
+      taskSummary: redactSensitiveText(task).slice(0, 100),
       startedAt: now,
       endedAt: now,
       success: result.status === 'success',
       status: result.status,
       reportPath,
-      gptReturnPath,
+      gptReturnPath: `runs/${result.runId}/gpt-return.md`,
     };
     appendRunsIndex(this.workspace, entry);
   }

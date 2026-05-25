@@ -3,6 +3,12 @@ dist/
 *.js.map
 *.d.ts.map
 .env
+.env.*
+!.env.example
+runs/
+.devship-workspaces/
+.devship/agents.json
+.devship/agents.backup.*.json
 *.log
 .DS_Store
 Thumbs.db

@@ -29,12 +29,12 @@ export function generateDefaultConfig(): AgentsConfig {
         description: 'OpenAI Codex CLI',
       },
       {
-        name: 'cc-haha',
+        name: 'cc-haha-direct',
         type: 'custom',
-        enabled: true,
+        enabled: false,
         command: 'bun',
         args: [
-          '--env-file={{envFile}}',
+          '--env-file={{ccHahaEnvPath}}',
           '{{ccHahaCliPath}}',
           '-p',
           '{{task}}',
@@ -42,7 +42,7 @@ export function generateDefaultConfig(): AgentsConfig {
         supportsNonInteractive: true,
         fallbackMode: 'task_file',
         cwdMode: 'workspace',
-        description: 'cc-haha (Claude Code alternative) via CLI',
+        description: 'Legacy direct cc-haha entry; disabled by default',
       },
       {
         name: 'cc-haha-desktop',
@@ -54,6 +54,21 @@ export function generateDefaultConfig(): AgentsConfig {
         fallbackMode: 'task_file',
         cwdMode: 'workspace',
         description: 'cc-haha desktop app (interactive only)',
+      },
+      {
+        name: 'cc-haha-kit',
+        type: 'custom',
+        enabled: true,
+        command: 'bash',
+        args: [
+          '{{ccHahaLauncherPath}}',
+          '-p',
+          '{{task}}',
+        ],
+        supportsNonInteractive: true,
+        fallbackMode: 'task_file',
+        cwdMode: 'workspace',
+        description: 'cc-haha via cc-haha-external-identity-kit launcher',
       },
     ],
   };
@@ -111,7 +126,9 @@ export function checkAgentAvailability(agent: AgentConfig, workspace: string): {
   details: string[];
 } {
   const details: string[] = [];
-  const commandAvailable = commandExists(agent.command, workspace);
+  const resolvedCommand = resolveTemplate(agent.command, workspace, '__availability_check__');
+  const resolvedCommandPath = resolveCommandToPath(resolvedCommand);
+  const commandAvailable = resolvedCommandPath !== null;
 
   if (!commandAvailable) {
     return {
@@ -122,9 +139,20 @@ export function checkAgentAvailability(agent: AgentConfig, workspace: string): {
     };
   }
 
-  details.push(`command found: ${agent.command}`);
+  details.push(`command found: ${agent.command}${resolvedCommandPath !== agent.command ? ` -> ${resolvedCommandPath}` : ''}`);
 
   const resolvedArgs = resolveAgentArgs(agent, workspace, '__availability_check__');
+  const kitStatus = checkCcHahaKitDetails(agent, resolvedArgs);
+  details.push(...kitStatus.details);
+  if (kitStatus.missing.length > 0) {
+    return {
+      available: false,
+      status: 'partial_available',
+      reason: `cc-haha-kit 未就绪: ${kitStatus.missing.join(', ')}`,
+      details,
+    };
+  }
+
   const missingArgPaths = findMissingArgPaths(resolvedArgs, workspace);
 
   if (missingArgPaths.length > 0) {
@@ -134,6 +162,10 @@ export function checkAgentAvailability(agent: AgentConfig, workspace: string): {
       reason: `命令可用，但参数中的本地文件不存在: ${missingArgPaths.join(', ')}`,
       details: [...details, ...missingArgPaths.map((p) => `missing arg path: ${p}`)],
     };
+  }
+
+  if (kitStatus.checked) {
+    details.push('executable ready: bash + launcher + env');
   }
 
   return {
@@ -177,17 +209,23 @@ function resolveTemplate(
 ): string {
   const ccHahaDir =
     process.env.DEVSHIP_CC_HAHA_DIR || path.join(workspace, '.devship', 'cc-haha');
+  const ccHahaLauncherPath =
+    process.env.DEVSHIP_CC_HAHA_LAUNCHER_PATH ||
+    path.join(ccHahaDir, 'bin', 'claude-haha');
+  const ccHahaEnvPath =
+    process.env.DEVSHIP_CC_HAHA_ENV_FILE ||
+    path.join(ccHahaDir, '.env');
   const values: Record<string, string> = {
     task,
     taskFile: taskFile || '',
     workspace,
     ccHahaDir,
+    ccHahaLauncherPath,
+    ccHahaEnvPath,
     ccHahaCliPath:
       process.env.DEVSHIP_CC_HAHA_CLI_PATH ||
       path.join(ccHahaDir, 'src', 'entrypoints', 'cli.tsx'),
-    envFile:
-      process.env.DEVSHIP_CC_HAHA_ENV_FILE ||
-      path.join(ccHahaDir, '.env'),
+    envFile: ccHahaEnvPath,
   };
 
   return value.replace(/\{\{(\w+)\}\}/g, (match, key) => values[key] ?? match);
@@ -208,7 +246,7 @@ function commandExists(command: string, workspace: string): boolean {
  */
 export function resolveCommandToPath(command: string): string | null {
   if (looksLikePath(command)) {
-    return command;
+    return fs.existsSync(command) ? command : null;
   }
 
   const lookupCommand = process.platform === 'win32' ? 'where.exe' : 'which';
@@ -222,6 +260,15 @@ export function resolveCommandToPath(command: string): string | null {
     const lines = result.stdout.toString().trim().split(/\r?\n/);
     // Windows: prefer .cmd or .exe over bare wrappers
     if (process.platform === 'win32') {
+      if (command.toLowerCase() === 'bash') {
+        const gitBash = lines.find((l) => {
+          const normalized = l.trim().toLowerCase().replace(/\//g, '\\');
+          return normalized.endsWith('\\bash.exe') &&
+            normalized.includes('\\git\\') &&
+            !normalized.includes('\\windowsapps\\');
+        });
+        if (gitBash) return gitBash.trim();
+      }
       const cmd = lines.find((l) => l.trim().endsWith('.cmd'));
       if (cmd) return cmd.trim();
       const exe = lines.find((l) => l.trim().endsWith('.exe'));
@@ -264,10 +311,53 @@ function looksLikePath(value: string): boolean {
 }
 
 function looksLikeRequiredFileArg(value: string): boolean {
+  if (value.startsWith('-')) return false;
   if (!looksLikePath(value)) return false;
-  return /\.(env|js|jsx|ts|tsx|mjs|cjs|json)$/i.test(value);
+  return true;
 }
 
 function resolvePath(workspace: string, value: string): string {
   return path.isAbsolute(value) ? value : path.resolve(workspace, value);
+}
+
+function checkCcHahaKitDetails(
+  agent: AgentConfig,
+  resolvedArgs: string[]
+): { checked: boolean; details: string[]; missing: string[] } {
+  const looksLikeKit =
+    agent.name === 'cc-haha-kit' ||
+    resolvedArgs.some((arg) => /claude-haha$/i.test(arg.replace(/\\/g, '/')));
+
+  if (!looksLikeKit) {
+    return { checked: false, details: [], missing: [] };
+  }
+
+  const details: string[] = [];
+  const missing: string[] = [];
+  const launcher = resolvedArgs.find((arg) => /claude-haha$/i.test(arg.replace(/\\/g, '/')));
+
+  if (!launcher) {
+    missing.push('launcher arg not configured');
+    return { checked: true, details, missing };
+  }
+
+  if (fs.existsSync(launcher)) {
+    details.push(`launcher found: ${launcher}`);
+  } else {
+    missing.push(`launcher not found: ${launcher}`);
+  }
+
+  const launcherDir = path.dirname(launcher);
+  const ccHahaRoot = path.basename(launcherDir).toLowerCase() === 'bin'
+    ? path.dirname(launcherDir)
+    : path.dirname(launcher);
+  const envPath = path.join(ccHahaRoot, '.env');
+
+  if (fs.existsSync(envPath)) {
+    details.push(`env found: ${envPath}`);
+  } else {
+    missing.push(`env not found: ${envPath}`);
+  }
+
+  return { checked: true, details, missing };
 }

@@ -104,7 +104,7 @@ export async function ingestCommand(options: IngestOptions): Promise<void> {
 
   const agentsToValidate =
     pkg.intent === 'compare_agents'
-      ? (pkg.compareAgents || ['codex', 'cc-haha'])
+      ? (pkg.compareAgents || ['codex', 'cc-haha-kit'])
       : agentName
         ? [agentName]
         : [];
@@ -186,7 +186,7 @@ async function executeIntent(
     }
 
     case 'compare_agents': {
-      const agents = pkg.compareAgents || ['codex', 'cc-haha'];
+      const agents = pkg.compareAgents || ['codex', 'cc-haha-kit'];
       console.log(`🔀 对比 Agent: ${agents.join(' vs ')}`);
       console.log(`   任务: ${pkg.task}`);
       console.log('');
