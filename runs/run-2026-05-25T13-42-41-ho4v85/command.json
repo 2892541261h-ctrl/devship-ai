@@ -1,0 +1,11 @@
+{
+  "agent": "cc-haha-kit",
+  "command": "C:\\Users\\28925\\AppData\\Local\\hermes\\git\\usr\\bin\\bash.exe",
+  "args": [
+    "D:\\AI\\cc-haha\\bin\\claude-haha",
+    "-p",
+    "只读取当前项目根目录文件列表，并用一句话总结项目用途。不要修改任何文件。"
+  ],
+  "workspace": "D:\\github项目\\devship-ai",
+  "task": "只读取当前项目根目录文件列表，并用一句话总结项目用途。不要修改任何文件。"
+}

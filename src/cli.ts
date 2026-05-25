@@ -22,6 +22,8 @@ import { ccHahaEnvCommand } from './commands/ccHahaEnv';
 import { agentTestCommand } from './commands/agentTest';
 import { runsCommand } from './commands/runs';
 import { showCommand } from './commands/show';
+import { kitDetectCommand } from './commands/kitDetect';
+import { kitInitCommand } from './commands/kitInit';
 
 const program = new Command();
 
@@ -137,7 +139,7 @@ program
 program
   .command('compare')
   .description('对比多个 Agent 执行同一任务的结果')
-  .option('-a, --agents <agents>', 'Agent 名称，逗号分隔', 'codex,cc-haha')
+  .option('-a, --agents <agents>', 'Agent 名称，逗号分隔', 'codex,cc-haha-kit')
   .requiredOption('-t, --task <task>', '任务描述')
   .option('-p, --path <path>', '项目路径', process.cwd())
   .option('--timeout <seconds>', '超时时间(秒)', '300')
@@ -163,6 +165,27 @@ program
   .option('--port <port>', '端口号', '17361')
   .action(async (options) => {
     await serveCommand(options);
+  });
+
+// ============================================================
+// v0.4 新增：Kit 集成
+// ============================================================
+
+program
+  .command('kit-detect')
+  .description('分析 cc-haha-external-identity-kit，输出推荐 Agent 配置')
+  .requiredOption('--path <path>', 'kit 项目路径')
+  .action(async (options) => {
+    await kitDetectCommand(options);
+  });
+
+program
+  .command('kit-init')
+  .description('根据 kit 分析结果自动配置 agents.json')
+  .requiredOption('--path <path>', 'kit 项目路径')
+  .option('--agent-name <name>', 'Agent 名称', 'cc-haha-kit')
+  .action(async (options) => {
+    await kitInitCommand(options);
   });
 
 // ============================================================

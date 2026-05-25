@@ -15,9 +15,9 @@
       "description": "OpenAI Codex CLI"
     },
     {
-      "name": "cc-haha",
+      "name": "cc-haha-direct",
       "type": "custom",
-      "enabled": true,
+      "enabled": false,
       "command": "bun",
       "args": [
         "--env-file=D:\\AI\\cc-haha\\.env",
@@ -40,6 +40,21 @@
       "fallbackMode": "task_file",
       "cwdMode": "workspace",
       "description": "cc-haha desktop app (interactive only)"
+    },
+    {
+      "name": "cc-haha-kit",
+      "type": "custom",
+      "enabled": true,
+      "command": "bash",
+      "args": [
+        "D:\\AI\\cc-haha\\bin\\claude-haha",
+        "-p",
+        "{{task}}"
+      ],
+      "supportsNonInteractive": true,
+      "fallbackMode": "task_file",
+      "cwdMode": "workspace",
+      "description": "cc-haha via cc-haha-external-identity-kit (auto-detected)"
     }
   ]
 }

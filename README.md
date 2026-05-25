@@ -49,10 +49,12 @@ git clone <repo> && cd devship-ai && npm install && npm run build
 | `devship ingest --file <json> --dry-run` | 解析并预览 GPT 命令包 |
 | `devship ingest --file <json> --yes` | 执行 GPT 命令包 |
 | `devship run --agent <name> --task "..."` | 直接调用 Agent 执行任务 |
-| `devship compare --agents codex,cc-haha --task "..."` | 对比多个 Agent |
+| `devship compare --agents codex,cc-haha-kit --task "..."` | 对比多个 Agent |
 | `devship review --reviewer <name> --run <id>` | Agent 结果审查 |
 | `devship serve` | 启动本地 Web 控制台 |
 | `devship cc-haha-env --path <path>` | 检查 cc-haha .env 状态 |
+| `devship kit-detect --path <path>` | 分析 kit 项目，输出推荐 Agent 配置 |
+| `devship kit-init --path <path>` | 自动配置 cc-haha-kit agent |
 | `devship agent-test --agent <name>` | Agent 最小只读连通性测试 |
 | `devship runs` | 列出运行记录历史 |
 | `devship show --run <id> --gpt` | 查看运行详情（可复制回 GPT） |
@@ -71,8 +73,20 @@ git clone <repo> && cd devship-ai && npm install && npm run build
 ## 支持的本地 Agent
 
 - **Codex CLI** — OpenAI Codex，用于代码生成和审查
-- **cc-haha** — 本地 Claude Code 替代品（https://github.com/NanmiCoder/cc-haha.git），通过 `.devship/agents.json` 作为 `custom` agent 接入
+- **cc-haha-kit**（推荐）— 通过 cc-haha-external-identity-kit → cc-haha 的标准入口 `bin/claude-haha`
+- **cc-haha-direct**（旧版，已禁用）— 直接调用 cli.tsx，可能因 MACRO/preload 问题失败
 - **任意自定义 Agent** — 通过 `.devship/agents.json` 配置
+
+## cc-haha 推荐接入方式
+
+```
+网页端 GPT → DevShip AI → cc-haha-external-identity-kit → cc-haha
+```
+
+推荐使用 kit 接入而非直接调用 cc-haha 源码入口，因为：
+- `bin/claude-haha` 是 cc-haha 官方启动脚本，负责设置 CALLER_DIR、加载 .env
+- kit 已包含 external identity prompt 补丁，确保身份配置生效
+- 直接调用 cli.tsx 可能绕过 preload/宏注入，导致 `MACRO is not defined`
 
 DevShip 不写死官方 `claude` 命令，也不假设存在 `claude -p`。网页端 GPT 只能输出结构化 JSON 命令包，不能包含 `command` 或 `args` 字段；底层命令和参数只来自本地 `.devship/agents.json`。`devship agents` 会同时检查 agent 命令、cc-haha env file、cc-haha CLI 入口文件是否存在，缺失时会显示 `部分可用` 或 `未找到`，不会直接崩溃。
 
@@ -82,11 +96,12 @@ DevShip 不写死官方 `claude` 命令，也不假设存在 `claude -p`。网�
 # 1. 查看本地 Agent
 devship agents
 
-# 2. 配置 cc-haha .env
-devship cc-haha-env --path "D:\AI\cc-haha" --init-template
+# 2. 配置 cc-haha 通过 kit 接入
+devship kit-detect --path "D:\AI\cc-haha-external-identity-kit"
+devship kit-init --path "D:\AI\cc-haha-external-identity-kit" --agent-name cc-haha-kit
 
 # 3. Agent 连通性测试
-devship agent-test --agent cc-haha --path .
+devship agent-test --agent cc-haha-kit --path .
 
 # 4. 生成 GPT 提示词，粘贴到 ChatGPT
 devship brain-template
