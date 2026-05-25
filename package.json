@@ -1,0 +1,36 @@
+{
+  "name": "devship-ai",
+  "version": "0.1.0",
+  "description": "DevShip AI - 面向 AI 生成项目的本地交付助手",
+  "main": "dist/index.js",
+  "bin": {
+    "devship": "dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No tests yet\" && exit 0"
+  },
+  "keywords": [
+    "cli",
+    "devship",
+    "ai",
+    "project-delivery",
+    "devtools"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/devship-ai"
+  },
+  "dependencies": {
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

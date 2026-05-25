@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "devship.command.v1",
+  "commandId": "cmd_example_compare",
+  "intent": "compare_agents",
+  "compareAgents": [
+    "codex",
+    "cc-haha"
+  ],
+  "workspace": ".",
+  "task": "审查 README.md 并提出改进建议，确保文档准确描述项目功能。",
+  "mode": "review",
+  "timeoutSeconds": 300,
+  "requiresApproval": true,
+  "riskLevel": "low"
+}

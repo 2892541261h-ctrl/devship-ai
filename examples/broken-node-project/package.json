@@ -1,0 +1,14 @@
+{
+  "name": "broken-node-project",
+  "version": "0.0.1",
+  "description": "A deliberately broken project for DevShip AI doctor testing",
+  "main": "index.js",
+  "scripts": {
+    "build": "node -e \"throw new Error('Build failed: missing source files')\"",
+    "test": "echo 'Running tests...' && exit 0",
+    "dev": "node -e \"setTimeout(() => {}, 60000)\""
+  },
+  "dependencies": {
+    "this-package-does-not-exist-xyz": "^99.99.99"
+  }
+}

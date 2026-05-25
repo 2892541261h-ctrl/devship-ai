@@ -1,0 +1,12 @@
+{
+  "name": "sample-ai-project",
+  "version": "1.0.0",
+  "description": "A sample AI-generated project for DevShip AI testing",
+  "main": "index.js",
+  "scripts": {
+    "build": "echo 'Building...' && exit 0",
+    "test": "echo 'All tests passed!' && exit 0",
+    "dev": "echo 'Dev server starting on port 3000...'"
+  },
+  "license": "MIT"
+}

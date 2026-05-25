@@ -1,0 +1,45 @@
+{
+  "agents": [
+    {
+      "name": "codex",
+      "type": "codex",
+      "enabled": true,
+      "command": "codex",
+      "args": [
+        "exec",
+        "{{task}}"
+      ],
+      "supportsNonInteractive": true,
+      "fallbackMode": "none",
+      "cwdMode": "workspace",
+      "description": "OpenAI Codex CLI"
+    },
+    {
+      "name": "cc-haha",
+      "type": "custom",
+      "enabled": true,
+      "command": "bun",
+      "args": [
+        "--env-file={{envFile}}",
+        "{{ccHahaCliPath}}",
+        "-p",
+        "{{task}}"
+      ],
+      "supportsNonInteractive": true,
+      "fallbackMode": "task_file",
+      "cwdMode": "workspace",
+      "description": "cc-haha (Claude Code alternative) via CLI"
+    },
+    {
+      "name": "cc-haha-desktop",
+      "type": "custom",
+      "enabled": true,
+      "command": "cc-haha.exe",
+      "args": [],
+      "supportsNonInteractive": false,
+      "fallbackMode": "task_file",
+      "cwdMode": "workspace",
+      "description": "cc-haha desktop app (interactive only)"
+    }
+  ]
+}

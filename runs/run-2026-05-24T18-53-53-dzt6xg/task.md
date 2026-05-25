@@ -1,0 +1,1 @@
+availability smoke test; do not execute if cc-haha files are missing

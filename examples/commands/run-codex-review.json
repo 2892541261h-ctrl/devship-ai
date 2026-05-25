@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "devship.command.v1",
+  "commandId": "cmd_example_codex",
+  "intent": "run_agent",
+  "agent": "codex",
+  "workspace": ".",
+  "task": "审查 src/runner/runCommand.ts 中的超时机制和错误处理是否完善。只读审查，不要修改代码。",
+  "mode": "review",
+  "timeoutSeconds": 180,
+  "requiresApproval": true,
+  "riskLevel": "low"
+}

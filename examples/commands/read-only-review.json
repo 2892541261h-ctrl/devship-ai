@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "devship.command.v1",
+  "commandId": "cmd_example_readonly",
+  "intent": "run_agent",
+  "agent": "cc-haha",
+  "workspace": ".",
+  "task": "只读取项目结构并总结，不要修改任何文件。列出 src/ 目录下所有文件，说明每个模块的职责。",
+  "mode": "read_only",
+  "timeoutSeconds": 120,
+  "requiresApproval": true,
+  "riskLevel": "low"
+}

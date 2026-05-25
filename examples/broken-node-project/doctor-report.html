@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DevShip AI - 项目健康检查报告</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+    line-height: 1.6;
+    padding: 20px;
+  }
+  .container { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 1.8rem; margin-bottom: 0.5rem; color: #0f172a; }
+  h2 { font-size: 1.4rem; margin: 1.5rem 0 0.75rem; color: #334155; border-bottom: 2px solid #e2e8f0; padding-bottom: 0.25rem; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1rem 0; }
+  .info-item { background: #fff; padding: 12px 16px; border-radius: 8px; border: 1px solid #e2e8f0; }
+  .info-item .label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; }
+  .info-item .value { font-size: 1.1rem; font-weight: 600; }
+  .score-circle {
+    width: 120px; height: 120px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 1rem auto; font-size: 2.5rem; font-weight: 700;
+    color: #fff; background: #ef4444;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: #fff; border-radius: 8px; overflow: hidden; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+  th { background: #f1f5f9; font-weight: 600; font-size: 0.9rem; }
+  tr.pass { background: #f0fdf4; }
+  tr.fail { background: #fef2f2; }
+  tr.warn { background: #fefce8; }
+  tr.skip { background: #f8fafc; }
+  details { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; margin: 8px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  .cmd-output { margin-top: 8px; }
+  pre { background: #1e293b; color: #e2e8f0; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 0.85rem; margin: 8px 0; }
+  pre.stdout { border-left: 3px solid #22c55e; }
+  pre.stderr { border-left: 3px solid #ef4444; }
+  ul { padding-left: 20px; margin: 0.5rem 0; }
+  .footer { text-align: center; color: #94a3b8; font-size: 0.85rem; margin-top: 2rem; padding: 1rem 0; border-top: 1px solid #e2e8f0; }
+  .bar-container { background: #e2e8f0; border-radius: 10px; height: 20px; margin: 1rem 0; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 10px; transition: width 0.5s; background: #ef4444; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🔍 DevShip AI - 项目健康检查报告</h1>
+
+  <h2>基本信息</h2>
+  <div class="info-grid">
+    <div class="info-item"><div class="label">项目路径</div><div class="value">D:\github项目\devship-ai\examples\broken-node-project</div></div>
+    <div class="info-item"><div class="label">检测时间</div><div class="value">2026-05-24 18:56:11</div></div>
+    <div class="info-item"><div class="label">项目类型</div><div class="value">nodejs</div></div>
+    <div class="info-item"><div class="label">包管理器</div><div class="value">npm</div></div>
+  </div>
+
+  <h2>健康评分</h2>
+  <div class="score-circle">5</div>
+  <div class="bar-container"><div class="bar-fill" style="width:5%"></div></div>
+
+  <h2>检查结果</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>检查项</th>
+        <th>状态</th>
+        <th>说明</th>
+        <th>建议</th>
+        <th>耗时</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+      <tr class="pass">
+        <td>package.json</td>
+        <td>✅ 通过</td>
+        <td>package.json 存在</td>
+        <td>-</td>
+        <td>-</td>
+      </tr>
+      <tr class="fail">
+        <td>README.md</td>
+        <td>❌ 失败</td>
+        <td>缺少 README.md</td>
+        <td>添加 README.md 描述项目</td>
+        <td>-</td>
+      </tr>
+      <tr class="warn">
+        <td>LICENSE</td>
+        <td>⚠️ 警告</td>
+        <td>缺少 LICENSE 文件</td>
+        <td>添加 LICENSE 文件（如 MIT）</td>
+        <td>-</td>
+      </tr>
+      <tr class="warn">
+        <td>.env.example</td>
+        <td>⚠️ 警告</td>
+        <td>缺少 .env.example 文件</td>
+        <td>创建 .env.example 说明需要的环境变量</td>
+        <td>-</td>
+      </tr>
+      <tr class="pass">
+        <td>Scripts</td>
+        <td>✅ 通过</td>
+        <td>发现 3 个 scripts</td>
+        <td>-</td>
+        <td>-</td>
+      </tr>
+      <tr class="fail">
+        <td>npm install</td>
+        <td>❌ 失败</td>
+        <td>❌ 失败 | 耗时 3ms</td>
+        <td>-</td>
+        <td>3ms</td>
+      </tr>
+      <tr class="fail">
+        <td>npm run build</td>
+        <td>❌ 失败</td>
+        <td>❌ 失败 | 耗时 1ms</td>
+        <td>-</td>
+        <td>1ms</td>
+      </tr>
+      <tr class="fail">
+        <td>npm test</td>
+        <td>❌ 失败</td>
+        <td>❌ 失败 | 耗时 1ms</td>
+        <td>-</td>
+        <td>1ms</td>
+      </tr>
+      <tr class="warn">
+        <td>npm run dev</td>
+        <td>⚠️ 警告</td>
+        <td>Dev script 在 1ms 内完成，退出码: -1</td>
+        <td>Dev server 可能启动失败，检查脚本配置</td>
+        <td>1ms</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>命令执行详情</h2>
+  
+      <details>
+        <summary>npm install — 退出码: -1 | 耗时: 3ms </summary>
+        <div class="cmd-output">
+          <p>无输出</p>
+          <pre class="stderr">
+spawn npm ENOENT</pre>
+        </div>
+      </details>
+      <details>
+        <summary>npm run build — 退出码: -1 | 耗时: 1ms </summary>
+        <div class="cmd-output">
+          <p>无输出</p>
+          <pre class="stderr">
+spawn npm ENOENT</pre>
+        </div>
+      </details>
+      <details>
+        <summary>npm test — 退出码: -1 | 耗时: 1ms </summary>
+        <div class="cmd-output">
+          <p>无输出</p>
+          <pre class="stderr">
+spawn npm ENOENT</pre>
+        </div>
+      </details>
+      <details>
+        <summary>npm run dev — 退出码: -1 | 耗时: 1ms </summary>
+        <div class="cmd-output">
+          <p>无输出</p>
+          <pre class="stderr">
+spawn npm ENOENT</pre>
+        </div>
+      </details>
+
+  <h2>❌ 错误摘要</h2><ul><li>缺少 README 文件，这是开源项目最基本的文件</li><li>缺少 LICENSE 文件</li><li>npm install 失败</li><li>npm run build 失败</li><li>npm test 失败</li><li>npm run dev 有错误输出</li></ul>
+
+  <h2>修复建议</h2>
+  <ul>
+    <li><strong>README.md</strong>: 添加 README.md 描述项目</li><li><strong>npm install</strong>: ❌ 失败 | 耗时 3ms</li><li><strong>npm run build</strong>: ❌ 失败 | 耗时 1ms</li><li><strong>npm test</strong>: ❌ 失败 | 耗时 1ms</li>
+  </ul>
+
+  <div class="footer">
+    <p>报告由 <strong>DevShip AI</strong> 生成 — 2026-05-24 18:56:11</p>
+  </div>
+</div>
+</body>
+</html>
