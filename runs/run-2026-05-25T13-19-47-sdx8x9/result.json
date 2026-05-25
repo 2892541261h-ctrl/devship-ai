@@ -1,0 +1,18 @@
+{
+  "runId": "run-2026-05-25T13-19-47-sdx8x9",
+  "agent": "cc-haha",
+  "command": "bun",
+  "args": [
+    "--env-file=D:\\AI\\cc-haha\\.env",
+    "D:\\AI\\cc-haha\\src\\entrypoints\\cli.tsx",
+    "-p",
+    "只读取项目结构并总结，不要修改任何文件。"
+  ],
+  "exitCode": -1,
+  "stdout": "",
+  "stderr": "命令可用，但参数中的本地文件不存在: D:\\AI\\cc-haha\\.env",
+  "duration": 0,
+  "timedOut": false,
+  "status": "agent_unavailable",
+  "errorMessage": "命令可用，但参数中的本地文件不存在: D:\\AI\\cc-haha\\.env"
+}

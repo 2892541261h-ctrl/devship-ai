@@ -20,8 +20,8 @@
       "enabled": true,
       "command": "bun",
       "args": [
-        "--env-file={{envFile}}",
-        "{{ccHahaCliPath}}",
+        "--env-file=D:\\AI\\cc-haha\\.env",
+        "D:\\AI\\cc-haha\\src\\entrypoints\\cli.tsx",
         "-p",
         "{{task}}"
       ],
